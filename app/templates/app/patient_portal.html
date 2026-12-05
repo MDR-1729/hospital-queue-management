@@ -1,0 +1,35 @@
+{% extends 'app/base.html' %}
+{% block title %}Hospital appointments &amp; queues · QueueFlow{% endblock %}
+{% block public_content %}
+<div class="customer-page">
+  <nav class="customer-nav">
+    <a class="brand" href="{% url 'join_queue' %}">
+      <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span><strong>QueueFlow</strong><small>HOSPITAL SERVICES</small></span>
+    </a>
+    <a href="{% url 'login' %}" class="customer-staff-link">Staff sign in <i class="bi bi-arrow-up-right"></i></a>
+  </nav>
+  <section class="patient-portal-hero">
+    <span class="eyebrow"><span class="live-dot"></span> A SIMPLER WAY TO PLAN YOUR VISIT</span>
+    <h1>Your care, on <em>your schedule.</em></h1>
+    <p>Choose an appointment time in advance, or join today’s queue and follow your place from your phone.</p>
+  </section>
+  <section class="patient-choice-grid" aria-label="Choose how to visit">
+    <article class="patient-choice-card">
+      <div class="patient-choice-icon"><i class="bi bi-calendar2-heart"></i></div>
+      <span class="eyebrow">PLAN AHEAD</span>
+      <h2>Book an appointment</h2>
+      <p>Choose a hospital department and an available weekday time. If plans change or you miss it, use your private booking link to reschedule.</p>
+      <a class="btn btn-primary" href="{% url 'book_appointment' %}">Choose an appointment time <i class="bi bi-arrow-right ms-1"></i></a>
+    </article>
+    <article class="patient-choice-card">
+      <div class="patient-choice-icon"><i class="bi bi-ticket-perforated"></i></div>
+      <span class="eyebrow">VISITING TODAY</span>
+      <h2>Join the live queue</h2>
+      <p>For walk-in services, take a digital token, wait somewhere comfortable, and check your position before your turn.</p>
+      <a class="btn btn-outline-primary" href="{% url 'join_token' %}">Get a queue token <i class="bi bi-arrow-right ms-1"></i></a>
+    </article>
+  </section>
+  <footer class="customer-footer"><span>QueueFlow · Hospital care</span><span>Appointments and walk-in queues in one place.</span></footer>
+</div>
+{% endblock %}

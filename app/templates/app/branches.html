@@ -1,0 +1,19 @@
+{% extends 'app/base.html' %}
+{% block title %}Hospital campuses · QueueFlow{% endblock %}
+{% block page_heading %}<span>Configuration</span><strong>Campuses</strong>{% endblock %}
+{% block content %}
+<div class="page-intro"><div><h1>Hospital campuses</h1><p>Manage hospital locations and their operating setup.</p></div></div>
+<div class="management-layout">
+  <section class="panel management-form"><div class="panel-heading"><div><h2>Add a campus</h2><p>Campuses belong to a hospital.</p></div><span class="form-icon"><i class="bi bi-buildings"></i></span></div>
+    {% if organizations %}<form method="post" class="form-stack">{% csrf_token %}
+      <label for="organization">Hospital</label><select class="form-select" name="organization" id="organization" required><option value="">Choose a hospital</option>{% for organization in organizations %}<option value="{{ organization.id }}">{{ organization.name }}</option>{% endfor %}</select>
+      <label for="branch-name">Campus name</label><input class="form-control" id="branch-name" name="name" maxlength="120" placeholder="e.g. Riverside Campus" required>
+      <label for="address">Address <span class="label-optional">Optional</span></label><textarea class="form-control" id="address" name="address" rows="2" maxlength="255" placeholder="Street, city"></textarea>
+      <button class="btn btn-primary mt-2" type="submit"><i class="bi bi-plus-lg"></i> Add campus</button>
+    </form>{% else %}<div class="empty-state compact"><i class="bi bi-building"></i><p>Add a hospital in platform administration before creating campuses.</p><a href="{% url 'organizations' %}">Open hospital setup</a></div>{% endif %}
+  </section>
+  <section class="panel management-list"><div class="panel-heading"><div><h2>Hospital locations</h2><p>{{ branches|length }} campus{{ branches|length|pluralize }}</p></div></div>
+    {% if branches %}<div class="service-list">{% for branch in branches %}<div class="managed-service"><span class="service-square"><i class="bi bi-geo-alt"></i></span><div class="managed-service-info"><strong>{{ branch.name }}</strong><small>{{ branch.organization.name }}{% if branch.address %} · {{ branch.address }}{% endif %}</small></div><span class="counter-count"><i class="bi bi-grid"></i> {{ branch.service_count }} service{{ branch.service_count|pluralize }}</span><a class="btn btn-sm btn-outline-primary" href="{% url 'live_display' branch.id %}" target="_blank">Display <i class="bi bi-box-arrow-up-right"></i></a></div>{% endfor %}</div>{% else %}<div class="empty-state"><i class="bi bi-geo"></i><p>No hospital campuses yet. Add a location to get started.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

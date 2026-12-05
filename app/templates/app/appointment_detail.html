@@ -1,0 +1,70 @@
+{% extends 'app/base.html' %}
+{% block title %}Your hospital appointment · QueueFlow{% endblock %}
+{% block public_content %}
+<div class="customer-page">
+  <nav class="customer-nav">
+    <a class="brand" href="{% url 'join_queue' %}">
+      <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span><strong>QueueFlow</strong><small>HOSPITAL SERVICES</small></span>
+    </a>
+    <a href="{% url 'join_queue' %}" class="customer-staff-link">Visit options <i class="bi bi-arrow-right"></i></a>
+  </nav>
+  <section class="appointment-card">
+    {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} py-2">{{ message }}</div>{% endfor %}{% endif %}
+    <span class="eyebrow">YOUR APPOINTMENT</span>
+    <h1>Hello, {{ appointment.patient_name }}.</h1>
+    <p class="tracking-location"><i class="bi bi-geo-alt"></i> {{ appointment.service.branch.name }} · {{ appointment.service.name }}</p>
+    <div class="appointment-summary">
+      <span class="status-badge status-{{ appointment.status|lower }}">{{ appointment.get_status_display }}</span>
+      <strong>{{ appointment.starts_at|date:"l, F j, Y" }}</strong>
+      <span>{{ appointment.starts_at|date:"g:i A" }}</span>
+    </div>
+    {% if appointment.rescheduled_from %}
+    <p class="appointment-history">Previously scheduled for {{ appointment.rescheduled_from|date:"M j, Y · g:i A" }}</p>
+    {% endif %}
+    {% if appointment.status == 'MISSED' %}
+    <div class="called-notice"><i class="bi bi-calendar-x"></i><span><strong>This appointment time has passed.</strong><small>Choose a new time below to reschedule your visit.</small></span></div>
+    {% elif appointment.status == 'BOOKED' %}
+    <p class="appointment-copy">Keep this private page link. You can use it to change your appointment if your plans change.</p>
+    {% elif appointment.status == 'COMPLETED' %}
+    <div class="completed-notice">Your hospital visit has been marked complete.</div>
+    {% elif appointment.status == 'CANCELLED' %}
+    <div class="completed-notice">This appointment has been cancelled.</div>
+    {% endif %}
+
+    {% if appointment.status == 'BOOKED' or appointment.status == 'MISSED' %}
+    <div class="appointment-reschedule">
+      <h2>Reschedule your appointment</h2>
+      <form method="get" class="form-stack appointment-filter">
+        <label for="reschedule-date">Choose another date</label>
+        <input class="form-control" type="date" name="date" id="reschedule-date" value="{{ selected_date|date:'Y-m-d' }}" min="{{ min_date }}" max="{{ max_date }}" required>
+        <button class="btn btn-outline-primary" type="submit">See available times</button>
+      </form>
+      {% if slots %}
+      <form method="post" class="form-stack appointment-patient-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reschedule">
+        <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+        <label for="reschedule-slot">Available time · {{ selected_date|date:"M j" }}</label>
+        <select class="form-select" name="slot" id="reschedule-slot" required>
+          <option value="">Choose a time</option>
+          {% for slot in slots %}<option value="{{ slot.value }}">{{ slot.label }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-primary w-100" type="submit">Confirm new time</button>
+      </form>
+      {% else %}
+      <p class="appointment-copy">Select an available weekday within the next 30 days to see open times.</p>
+      {% endif %}
+      {% if appointment.status == 'BOOKED' %}
+      <form method="post" class="appointment-cancel-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="cancel">
+        <button class="btn btn-link text-danger" type="submit">Cancel this appointment</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+  <footer class="customer-footer"><span>QueueFlow · Hospital care</span><span><a href="{% url 'join_queue' %}">View other visit options</a></span></footer>
+</div>
+{% endblock %}

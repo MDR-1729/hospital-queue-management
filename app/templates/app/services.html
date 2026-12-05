@@ -1,0 +1,21 @@
+{% extends 'app/base.html' %}
+{% block title %}Services · QueueFlow{% endblock %}
+{% block page_heading %}<span>Configuration</span><strong>Services</strong>{% endblock %}
+{% block content %}
+<div class="page-intro"><div><h1>Hospital services &amp; counters</h1><p>Set up the departments and service desks patients can visit at each branch.</p></div></div>
+<div class="management-layout">
+  <section class="panel management-form"><div class="panel-heading"><div><h2>Add a service</h2><p>A counter is created automatically.</p></div><span class="form-icon"><i class="bi bi-plus-lg"></i></span></div>
+    <form method="post" class="form-stack">{% csrf_token %}
+      <label for="branch">Campus</label><select class="form-select" name="branch" id="branch" required><option value="">Choose a campus</option>{% for branch in branches %}<option value="{{ branch.id }}">{{ branch.organization.name }} · {{ branch.name }}</option>{% endfor %}</select>
+      <label for="name">Service name</label><input class="form-control" id="name" name="name" maxlength="120" placeholder="e.g. General consultation" required>
+      <label for="description">Description <span class="label-optional">Optional</span></label><textarea class="form-control" id="description" name="description" rows="2" maxlength="255" placeholder="A short note for your team"></textarea>
+      <label for="average">Average service time</label><div class="input-group"><input class="form-control" type="number" id="average" name="average_service_minutes" value="8" min="1" max="240" required><span class="input-group-text">minutes</span></div>
+      <button class="btn btn-primary mt-2" type="submit"><i class="bi bi-plus-lg"></i> Create service</button>
+    </form>
+  </section>
+  <section class="panel management-list"><div class="panel-heading"><div><h2>Configured services</h2><p>{{ services|length }} service{{ services|length|pluralize }} across your branches</p></div></div>
+    {% if services %}<div class="service-list">{% for service in services %}<div class="managed-service"><span class="service-square"><i class="bi bi-grid"></i></span><div class="managed-service-info"><strong>{{ service.name }}</strong><small>{{ service.branch.name }} · {{ service.branch.organization.name }}</small></div><span class="counter-count"><i class="bi bi-display"></i> {{ service.counter_count }} counter{{ service.counter_count|pluralize }}</span><span class="service-duration"><i class="bi bi-clock"></i> {{ service.average_service_minutes }} min</span><span class="status-badge {% if service.is_active %}status-serving{% else %}status-cancelled{% endif %}">{% if service.is_active %}Active{% else %}Inactive{% endif %}</span><form method="post" class="counter-add-form">{% csrf_token %}<input type="hidden" name="action" value="add_counter"><input type="hidden" name="service" value="{{ service.id }}"><input name="counter_name" class="form-control" placeholder="Counter name" aria-label="New counter name for {{ service.name }}"><button class="btn btn-sm btn-outline-primary" title="Add counter"><i class="bi bi-plus-lg"></i> Counter</button></form></div>{% endfor %}</div>
+    {% else %}<div class="empty-state"><i class="bi bi-sliders"></i><p>No services set up yet. Create your first service to start accepting tokens.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

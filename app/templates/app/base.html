@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122b55">
+  <title>HOSPITAL DBMS APPLICATION</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'app/css/styles.css' %}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated and not public_page %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark"><i class="bi bi-people-fill"></i></span>
+      <span><strong>QueueFlow</strong><small>HOSPITAL CARE</small></span>
+    </a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="side-nav">
+      <a class="{% if active_page == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a class="{% if active_page == 'queue' %}active{% endif %}" href="{% url 'live_queue' %}"><i class="bi bi-list-ol"></i> Live queue</a>
+      <a class="{% if active_page == 'appointments' %}active{% endif %}" href="{% url 'staff_appointments' %}"><i class="bi bi-calendar2-check"></i> Appointments</a>
+      {% if user.is_superuser or user.queueflow_profile.role == 'SUPER_ADMIN' or user.queueflow_profile.role == 'ORG_ADMIN' %}
+      <a class="{% if active_page == 'services' %}active{% endif %}" href="{% url 'services' %}"><i class="bi bi-sliders"></i> Hospital services</a>
+      <a class="{% if active_page == 'branches' %}active{% endif %}" href="{% url 'branches' %}"><i class="bi bi-buildings"></i> Campuses</a>
+      {% endif %}
+      {% if user.is_superuser or user.queueflow_profile.role == 'SUPER_ADMIN' %}
+      <a class="{% if active_page == 'organizations' %}active{% endif %}" href="{% url 'organizations' %}"><i class="bi bi-building-gear"></i> Hospitals</a>
+      {% endif %}
+      {% if user.is_superuser or user.queueflow_profile.role == 'SUPER_ADMIN' or user.queueflow_profile.role == 'ORG_ADMIN' %}
+      <a class="{% if active_page == 'team' %}active{% endif %}" href="{% url 'team' %}"><i class="bi bi-people"></i> Team</a>
+      {% endif %}
+      {% if user.queueflow_profile.branch_id %}
+      <a href="{% url 'live_display' user.queueflow_profile.branch_id %}" target="_blank"><i class="bi bi-display"></i> Live display</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-tip"><i class="bi bi-heart-pulse-fill"></i><strong>Make every visit smoother</strong><p>Share your live display with patients so they always know what’s next.</p></div>
+      <div class="user-chip">
+        <div class="avatar">{{ user.first_name|default:user.username|first|upper }}</div>
+        <div class="user-info"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.queueflow_profile.get_role_display }}</small></div>
+        <form class="logout-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout-button" type="submit" title="Log out" aria-label="Log out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Log out</span></button></form>
+      </div>
+    </div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar">
+      <button class="icon-button menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="bi bi-list"></i></button>
+      <div class="topbar-heading">{% block page_heading %}<span>Workspace</span><strong>Dashboard</strong>{% endblock %}</div>
+      <div class="topbar-right">
+        <span class="live-pill"><span></span> Live data</span>
+        <span class="top-date"><i class="bi bi-calendar3"></i> {% now "D, d M Y" %}</span>
+        <div class="avatar avatar-small">{{ user.first_name|default:user.username|first|upper }}</div>
+      </div>
+    </header>
+    <section class="page-body">
+      {% if messages %}<div class="message-stack">{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</div>
+{% else %}
+<main>{% block public_content %}{% endblock %}</main>
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'app/js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

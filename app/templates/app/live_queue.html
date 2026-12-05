@@ -1,0 +1,33 @@
+{% extends 'app/base.html' %}
+{% block title %}Live queue · QueueFlow{% endblock %}
+{% block page_heading %}<span>Workspace</span><strong>Live queue</strong>{% endblock %}
+{% block content %}
+<div class="page-intro"><div><h1>Live queue</h1><p>Call the next patient and keep each hospital service moving.</p></div><a class="btn btn-outline-primary" href="{% url 'join_queue' %}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Patient visit options</a></div>
+<div class="queue-toolbar">
+  <form method="get" class="filter-form"><i class="bi bi-funnel"></i><select name="status" class="form-select" onchange="this.form.submit()"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></form>
+  <span class="updated-label"><span class="live-dot"></span> Live updates every few seconds</span>
+</div>
+{% if queues %}
+<div class="queue-board" data-live-queue>
+{% for queue in queues %}
+  <section class="panel queue-section">
+    <div class="queue-section-heading"><div><span class="branch-kicker">{{ queue.service.branch.name }}</span><h2>{{ queue.service.name }}</h2><span class="queue-date">{{ queue.date|date:"F j, Y" }} · {{ queue.tokens.count }} tokens</span></div>
+      {% if user.role != 'CUSTOMER' %}<form method="post" action="{% url 'call_next' queue.id %}">{% csrf_token %}<button class="btn btn-primary" {% if not queue.is_open %}disabled{% endif %}><i class="bi bi-megaphone"></i> Call next</button></form>{% endif %}
+    </div>
+    {% with queue_tokens=tokens|dictsort:"joined_at" %}
+    <div class="table-responsive"><table class="table queue-table align-middle"><thead><tr><th>Token</th><th>Patient</th><th>Joined</th><th>Counter</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+      {% for token in queue_tokens %}{% if token.queue_id == queue.id %}
+      <tr><td><span class="token-id">{{ token.token_number }}</span></td><td>{{ token.display_name|default:"Walk-in patient" }}</td><td>{{ token.joined_at|date:"g:i A" }}</td><td>{{ token.counter.name|default:"—" }}</td><td><span class="status-badge status-{{ token.status|lower }}">{{ token.get_status_display }}</span></td><td class="text-end action-cell">
+        {% if token.status == 'WAITING' %}<form method="post" action="{% url 'token_action' token.id 'call' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary">Call</button></form>
+        {% elif token.status == 'CALLED' %}<form method="post" action="{% url 'token_action' token.id 'serve' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary">Start</button></form>
+        {% elif token.status == 'SERVING' %}<form method="post" action="{% url 'token_action' token.id 'complete' %}">{% csrf_token %}<button class="btn btn-sm btn-success">Complete</button></form>{% endif %}
+        {% if token.status == 'WAITING' or token.status == 'CALLED' %}<form method="post" action="{% url 'token_action' token.id 'skip' %}">{% csrf_token %}<button class="btn btn-sm btn-light">Skip</button></form>{% endif %}
+        {% if token.status == 'CALLED' %}<form method="post" action="{% url 'token_action' token.id 'no-show' %}">{% csrf_token %}<button class="btn btn-sm btn-light">No show</button></form>{% endif %}
+      </td></tr>{% endif %}{% empty %}<tr><td colspan="6" class="empty-row">No tokens in this queue yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% endwith %}
+  </section>
+{% endfor %}
+</div>
+{% else %}<section class="panel empty-state"><i class="bi bi-inboxes"></i><h2>No queues today</h2><p>Queues appear here as soon as a patient joins an active hospital service.</p><a class="btn btn-primary" href="{% url 'join_queue' %}">Open patient visit options</a></section>{% endif %}
+{% endblock %}

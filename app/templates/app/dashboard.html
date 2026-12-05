@@ -1,0 +1,133 @@
+{% extends 'app/base.html' %}
+{% block title %}Dashboard · QueueFlow{% endblock %}
+{% block page_heading %}<span>Overview</span><strong>Dashboard</strong>{% endblock %}
+{% block content %}
+<div class="page-intro">
+  <div>
+    <h1>Welcome back, {{ display_name }} <span class="wave">✦</span></h1>
+    <p>Here’s how your queue is performing today.</p>
+  </div>
+  <a class="btn btn-primary-soft" href="{% url 'live_queue' %}"><i class="bi bi-arrow-up-right"></i> Manage queue</a>
+</div>
+<div class="metric-grid">
+  <article class="metric-card metric-blue"><div class="metric-top"><span>Total tokens today</span><i class="bi bi-ticket-perforated"></i></div><div class="metric-value">{{ total_today }}</div><div class="metric-foot"><span class="metric-dot"></span> Across all active services</div></article>
+  <article class="metric-card metric-green"><div class="metric-top"><span>Patients served</span><i class="bi bi-check2-circle"></i></div><div class="metric-value">{{ served_today }}</div><div class="metric-foot"><span class="metric-dot"></span> Completed today</div></article>
+  <article class="metric-card metric-orange"><div class="metric-top"><span>Avg. waiting time</span><i class="bi bi-clock-history"></i></div><div class="metric-value">{{ average_wait }}<small> min</small></div><div class="metric-foot"><span class="metric-dot"></span> Based on completed tokens</div></article>
+  <article class="metric-card metric-violet"><div class="metric-top"><span>Active counters</span><i class="bi bi-person-workspace"></i></div><div class="metric-value">{{ counter_count }}</div><div class="metric-foot"><span class="metric-dot"></span> Serving a patient now</div></article>
+  <article class="metric-card metric-teal"><div class="metric-top"><span>Waiting now</span><i class="bi bi-hourglass-split"></i></div><div class="metric-value">{{ waiting_count }}</div><div class="metric-foot"><span class="metric-dot"></span> Patients in line</div></article>
+</div>
+<div class="dashboard-grid">
+  <section class="panel chart-panel">
+    <div class="panel-heading"><div><h2>Queue activity</h2><p>Tokens joined throughout today</p></div><span class="panel-tag"><i class="bi bi-circle-fill"></i> Today</span></div>
+    <div class="chart-area">
+      <div class="chart-y-labels"><span>{{ max_hour }}</span><span>0</span></div>
+      <div class="bar-chart" aria-label="Tokens joined by hour">
+        {% for point in hour_counts %}
+        <button
+          class="bar-column chart-point"
+          type="button"
+          data-chart-group="activity"
+          data-chart-index="{{ forloop.counter0 }}"
+          data-chart-label="{{ point.hour }}"
+          data-chart-value="{{ point.count }}"
+          data-bar-height="{{ point.bar_height }}"
+          aria-pressed="false"
+          title="{{ point.hour }} — {{ point.count }} tokens"
+        >
+          <span class="bar-value"></span>
+          <span>{{ point.hour|slice:":2" }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="chart-legend">
+      <span><i class="legend-blue"></i> Tokens joined</span>
+      <span class="chart-note">Hourly volume</span>
+    </div>
+    <div class="chart-detail" data-chart-panel="activity" aria-live="polite">
+      <strong data-chart-label>Hourly detail</strong>
+      <span data-chart-value>Hover over or select a bar to see its count.</span>
+    </div>
+  </section>
+  <section class="panel service-panel">
+    <div class="panel-heading"><div><h2>Tokens by service</h2><p>Today’s service mix</p></div><i class="bi bi-three-dots"></i></div>
+    {% if chart_services %}
+    <div class="service-mix">
+      <div class="donut-chart">
+        <svg
+          class="donut-svg"
+          viewBox="0 0 120 120"
+          data-donut-chart
+          role="group"
+          aria-label="Select a service segment to view its token count"
+        ></svg>
+        <div class="donut-center">
+          <strong>{{ chart_total }}</strong>
+          <small>Tokens today</small>
+        </div>
+      </div>
+      <div class="service-legend">
+        {% for service in chart_services %}
+        <button
+          class="service-legend-row chart-point"
+          type="button"
+          data-chart-group="services"
+          data-chart-index="{{ forloop.counter0 }}"
+          data-chart-label="{{ service.name }}"
+          data-chart-value="{{ service.value }}"
+          data-chart-color="{{ service.color }}"
+          aria-pressed="false"
+        >
+          <i class="mix-color"></i>
+          <span>{{ service.name }}</span>
+          <strong>{{ service.value }}</strong>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    <div
+      class="chart-detail"
+      data-chart-panel="services"
+      data-chart-total="{{ chart_total }}"
+      aria-live="polite"
+    >
+      <strong data-chart-label>Service detail</strong>
+      <span data-chart-value>Hover over or select a segment to see its count.</span>
+    </div>
+    {{ chart_services|json_script:"service-chart-data" }}
+    {% else %}
+    <div class="empty-state compact"><i class="bi bi-bar-chart"></i><p>Service activity will show here once patients join.</p></div>
+    {% endif %}
+  </section>
+  <section class="panel recent-panel">
+    <div class="panel-heading"><div><h2>Recent tokens</h2><p>Latest patient activity</p></div><a class="text-link" href="{% url 'live_queue' %}">View queue <i class="bi bi-arrow-right"></i></a></div>
+    {% if recent_tokens %}
+    <div class="table-responsive"><table class="table queue-table"><thead><tr><th>Token</th><th>Service</th><th>Counter</th><th>Status</th></tr></thead><tbody>
+      {% for token in recent_tokens %}<tr><td><span class="token-id">{{ token.token_number }}</span></td><td>{{ token.queue.service.name }}</td><td>{{ token.counter.name|default:"—" }}</td><td><span class="status-badge status-{{ token.status|lower }}">{{ token.get_status_display }}</span></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty-state"><i class="bi bi-ticket"></i><p>Your queue is ready. New patient tokens will appear here.</p><a href="{% url 'join_queue' %}">Preview patient visit options</a></div>{% endif %}
+  </section>
+  <section class="panel insight-panel">
+    <div class="panel-heading">
+      <div><h2>Queue snapshot</h2><p>Select a status to filter the live queue</p></div>
+      <i class="bi bi-activity"></i>
+    </div>
+    <a class="snapshot-stat" href="{% url 'live_queue' %}?status=WAITING">
+      <span class="snapshot-icon waiting-icon"><i class="bi bi-hourglass"></i></span>
+      <div><strong>{{ waiting_count }}</strong><small>Waiting</small></div>
+      <span class="snapshot-arrow"><i class="bi bi-arrow-up-right"></i></span>
+    </a>
+    <a class="snapshot-stat" href="{% url 'live_queue' %}?status=CALLED">
+      <span class="snapshot-icon called-icon"><i class="bi bi-megaphone"></i></span>
+      <div><strong>{{ called_count }}</strong><small>Called to a counter</small></div>
+      <span class="snapshot-arrow"><i class="bi bi-arrow-up-right"></i></span>
+    </a>
+    <a class="snapshot-stat" href="{% url 'live_queue' %}?status=SERVING">
+      <span class="snapshot-icon serving-icon"><i class="bi bi-person-check"></i></span>
+      <div><strong>{{ serving_count }}</strong><small>Being served</small></div>
+      <span class="snapshot-arrow"><i class="bi bi-arrow-up-right"></i></span>
+    </a>
+    <a class="snapshot-action" href="{% url 'live_queue' %}">Open full queue <i class="bi bi-chevron-right"></i></a>
+  </section>
+</div>
+{% endblock %}

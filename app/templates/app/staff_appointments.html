@@ -1,0 +1,37 @@
+{% extends 'app/base.html' %}
+{% block title %}Appointments · QueueFlow{% endblock %}
+{% block page_heading %}<span>Hospital workspace</span><strong>Appointments</strong>{% endblock %}
+{% block content %}
+<div class="page-intro">
+  <div><h1>Hospital appointments</h1><p>Review upcoming patient visits and update their status.</p></div>
+  <a class="btn btn-outline-primary" href="{% url 'book_appointment' %}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Open patient booking</a>
+</div>
+<section class="panel appointment-staff-panel">
+  {% if appointments %}
+  <div class="table-responsive">
+    <table class="table queue-table align-middle">
+      <thead><tr><th>Date &amp; time</th><th>Patient</th><th>Department</th><th>Phone</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for appointment in appointments %}
+        <tr>
+          <td>{{ appointment.starts_at|date:"M j, Y · g:i A" }}</td>
+          <td>{{ appointment.patient_name }}</td>
+          <td>{{ appointment.service.name }} · {{ appointment.service.branch.name }}</td>
+          <td>{{ appointment.patient_phone }}</td>
+          <td><span class="status-badge status-{{ appointment.status|lower }}">{{ appointment.get_status_display }}</span></td>
+          <td class="text-end action-cell">
+            {% if appointment.can_update %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="appointment" value="{{ appointment.id }}"><input type="hidden" name="action" value="complete"><button class="btn btn-sm btn-success">Mark complete</button></form>
+            {% if appointment.can_mark_missed %}<form method="post">{% csrf_token %}<input type="hidden" name="appointment" value="{{ appointment.id }}"><input type="hidden" name="action" value="no-show"><button class="btn btn-sm btn-light">Mark missed</button></form>{% endif %}
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-calendar2-check"></i><h2>No appointments yet</h2><p>Patient bookings for the next 30 days will appear here.</p><a href="{% url 'book_appointment' %}" target="_blank">Preview patient booking</a></div>
+  {% endif %}
+</section>
+{% endblock %}

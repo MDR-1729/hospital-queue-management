@@ -1,0 +1,19 @@
+{% extends 'app/base.html' %}
+{% block title %}Sign in · QueueFlow{% endblock %}
+{% block public_content %}
+<div class="auth-page">
+  <div class="auth-brand"><span class="brand-mark"><i class="bi bi-people-fill"></i></span><strong>QueueFlow</strong></div>
+  <section class="auth-card">
+    <div class="auth-eyebrow">HOSPITAL TEAM</div><h1>Sign in to your workspace</h1><p class="auth-copy">Manage patient appointments, walk-in queues, and hospital service desks. Team accounts are created by your hospital administrator; contact them if you need a login.</p>
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" class="form-stack">{% csrf_token %}
+      <label for="id_username">Username</label><input class="form-control" id="id_username" name="username" autocomplete="username" required autofocus>
+      <label for="id_password">Password</label><input class="form-control" id="id_password" name="password" type="password" autocomplete="current-password" required>
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="btn btn-primary w-100 mt-2" type="submit">Sign in <i class="bi bi-arrow-right ms-1"></i></button>
+    </form>
+    <div class="auth-foot">Patients don’t need an account. <a href="{% url 'join_queue' %}">Choose an appointment or walk-in queue</a></div>
+  </section>
+  <p class="auth-caption">QUEUE MANAGEMENT, WITH PEOPLE IN MIND.</p>
+</div>
+{% endblock %}

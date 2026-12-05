@@ -1,0 +1,12 @@
+{% extends 'app/base.html' %}
+{% block title %}Now serving · {{ branch.name }}{% endblock %}
+{% block extra_head %}<meta http-equiv="refresh" content="300">{% endblock %}
+{% block public_content %}
+<div class="display-page" data-display-url="{% url 'live_display_data' branch.id %}">
+  <header class="display-header"><a class="display-brand" href="{% url 'join_queue' %}"><span class="brand-mark"><i class="bi bi-people-fill"></i></span><span><strong>QueueFlow</strong><small>NOW SERVING</small></span></a><div class="display-location"><i class="bi bi-geo-alt-fill"></i> {{ branch.name }} <span class="display-live"><i class="bi bi-circle-fill"></i> LIVE</span></div><div class="display-clock" id="displayClock"></div></header>
+  <main class="display-main"><div class="display-welcome"><span class="eyebrow">WELCOME</span><h1>We’ll be with you shortly.</h1><p>Listen for your token and head to the counter shown below.</p></div>
+    <section class="display-active"><div class="display-section-title"><span>NOW SERVING</span><i class="bi bi-soundwave"></i></div><div id="activeTokens" class="display-token-grid"><div class="display-empty">Loading live queue…</div></div></section>
+    <section class="display-next"><div class="display-section-title"><span>UP NEXT</span><small>Keep an eye on your token</small></div><div id="nextTokens" class="next-token-list"></div></section>
+  </main><footer class="display-footer"><span>Thank you for your patience</span><span>Hospital patient display · <strong>QueueFlow</strong></span></footer>
+</div>
+{% endblock %}

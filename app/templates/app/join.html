@@ -1,0 +1,20 @@
+{% extends 'app/base.html' %}
+{% block title %}Join the hospital walk-in queue · QueueFlow{% endblock %}
+{% block public_content %}
+<div class="customer-page">
+  <nav class="customer-nav"><a class="brand" href="{% url 'join_queue' %}"><span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span><span><strong>QueueFlow</strong><small>HOSPITAL SERVICES</small></span></a><a href="{% url 'join_queue' %}" class="customer-staff-link"><i class="bi bi-arrow-left"></i> Visit options</a></nav>
+  <div class="customer-hero"><div class="customer-hero-copy"><span class="eyebrow"><span class="live-dot"></span> WALK-IN CARE, WITHOUT THE LINE</span><h1>Join the queue.<br><em>Wait your way.</em></h1><p>Take a digital token for a walk-in service, then follow your place in the hospital queue from your phone.</p><div class="hero-benefits"><span><i class="bi bi-check-circle-fill"></i> No app to download</span><span><i class="bi bi-check-circle-fill"></i> Live wait updates</span></div></div>
+    <section class="join-card"><div class="join-card-icon"><i class="bi bi-ticket-perforated"></i></div><span class="eyebrow">WALK-IN VISIT</span><h2>Get a queue token</h2><p>Choose a hospital service and enter the patient's contact details.</p>
+      {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} py-2">{{ message }}</div>{% endfor %}{% endif %}
+      {% if services %}<form method="post" class="form-stack">{% csrf_token %}
+        <label for="service">Hospital location &amp; service</label><select class="form-select" name="service" id="service" required><option value="">Choose a service</option>{% for service in services %}<option value="{{ service.id }}">{{ service.branch.name }} · {{ service.name }}</option>{% endfor %}</select>
+        <label for="name">Patient name</label><input class="form-control" name="name" id="name" placeholder="Patient's full name" maxlength="120" required>
+        <label for="phone">Phone number</label><input class="form-control" name="phone" id="phone" type="tel" placeholder="For queue updates" maxlength="32" required>
+        <button class="btn btn-primary w-100 mt-2" type="submit">Get a walk-in token <i class="bi bi-arrow-right ms-1"></i></button>
+      </form>{% else %}<div class="empty-state compact"><i class="bi bi-geo-alt"></i><p>No hospital services are accepting walk-ins right now. Please check back soon.</p></div>{% endif %}
+      <div class="join-secure"><i class="bi bi-shield-check"></i> Your details are only shared with this service location.</div>
+    </section>
+  </div>
+  <footer class="customer-footer"><span>QueueFlow · Hospital care</span><span>Need a scheduled visit? <a href="{% url 'book_appointment' %}">Book an appointment</a></span></footer>
+</div>
+{% endblock %}

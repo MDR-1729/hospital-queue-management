@@ -1,0 +1,19 @@
+{% extends 'app/base.html' %}
+{% block title %}Hospitals · QueueFlow{% endblock %}
+{% block page_heading %}<span>Platform administration</span><strong>Hospitals</strong>{% endblock %}
+{% block content %}
+<div class="page-intro"><div><h1>Hospitals</h1><p>Set up hospitals and the campuses that belong to them.</p></div></div>
+<div class="management-layout">
+  <section class="panel management-form"><div class="panel-heading"><div><h2>Add a hospital</h2><p>Start by adding a hospital organization.</p></div><span class="form-icon"><i class="bi bi-building-add"></i></span></div>
+    <form method="post" class="form-stack">{% csrf_token %}
+      <label for="name">Hospital name</label><input class="form-control" id="name" name="name" maxlength="160" placeholder="e.g. Riverside Community Hospital" required>
+      <label for="email">Contact email <span class="label-optional">Optional</span></label><input class="form-control" id="email" name="email" type="email" maxlength="254">
+      <label for="phone">Contact phone <span class="label-optional">Optional</span></label><input class="form-control" id="phone" name="phone" maxlength="32">
+      <button class="btn btn-primary mt-2" type="submit"><i class="bi bi-plus-lg"></i> Add hospital</button>
+    </form>
+  </section>
+  <section class="panel management-list"><div class="panel-heading"><div><h2>Hospital organizations</h2><p>{{ organizations|length }} hospital{{ organizations|length|pluralize }}</p></div></div>
+    {% if organizations %}<div class="service-list">{% for organization in organizations %}<div class="managed-service"><span class="service-square"><i class="bi bi-buildings"></i></span><div class="managed-service-info"><strong>{{ organization.name }}</strong><small>{{ organization.email|default:"No contact email" }}</small></div><span class="counter-count"><i class="bi bi-geo-alt"></i> {{ organization.branch_count }} campus{{ organization.branch_count|pluralize }}</span><span class="service-duration"><i class="bi bi-people"></i> {{ organization.member_count }} member{{ organization.member_count|pluralize }}</span><a class="btn btn-sm btn-outline-primary" href="{% url 'branches' %}">Campuses</a></div>{% endfor %}</div>{% else %}<div class="empty-state"><i class="bi bi-buildings"></i><p>No hospitals yet. Add one to begin configuring hospital services.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

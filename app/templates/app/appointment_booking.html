@@ -1,0 +1,55 @@
+{% extends 'app/base.html' %}
+{% block title %}Book a hospital appointment · QueueFlow{% endblock %}
+{% block public_content %}
+<div class="customer-page">
+  <nav class="customer-nav">
+    <a class="brand" href="{% url 'join_queue' %}">
+      <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span><strong>QueueFlow</strong><small>HOSPITAL SERVICES</small></span>
+    </a>
+    <a href="{% url 'join_queue' %}" class="customer-staff-link"><i class="bi bi-arrow-left"></i> Visit options</a>
+  </nav>
+  <section class="appointment-card">
+    <span class="eyebrow">PLAN YOUR HOSPITAL VISIT</span>
+    <h1>Book an appointment</h1>
+    <p>Appointments are available weekdays, 9:00 AM–4:30 PM, in 30-minute slots.</p>
+    {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} py-2">{{ message }}</div>{% endfor %}{% endif %}
+    <form method="get" class="form-stack appointment-filter">
+      <label for="service">Department or service</label>
+      <select class="form-select" name="service" id="service" required>
+        <option value="">Choose a hospital service</option>
+        {% for service in services %}
+        <option value="{{ service.id }}" {% if selected_service.id == service.id %}selected{% endif %}>{{ service.branch.name }} · {{ service.name }}</option>
+        {% endfor %}
+      </select>
+      <label for="appointment-date">Appointment date</label>
+      <input class="form-control" type="date" name="date" id="appointment-date" value="{{ selected_date|date:'Y-m-d' }}" min="{{ min_date }}" max="{{ max_date }}" required>
+      <button class="btn btn-outline-primary" type="submit">See available times <i class="bi bi-arrow-right ms-1"></i></button>
+    </form>
+
+    {% if selected_service %}
+      {% if slots %}
+      <form method="post" class="form-stack appointment-patient-form">
+        {% csrf_token %}
+        <input type="hidden" name="service" value="{{ selected_service.id }}">
+        <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+        <label for="appointment-slot">Available appointment time</label>
+        <select class="form-select" name="slot" id="appointment-slot" required>
+          <option value="">Choose a time</option>
+          {% for slot in slots %}<option value="{{ slot.value }}">{{ slot.label }}</option>{% endfor %}
+        </select>
+        <label for="patient-name">Patient name</label>
+        <input class="form-control" name="patient_name" id="patient-name" maxlength="120" value="{{ patient_name }}" autocomplete="name" required>
+        <label for="patient-phone">Phone number</label>
+        <input class="form-control" type="tel" name="patient_phone" id="patient-phone" maxlength="32" value="{{ patient_phone }}" autocomplete="tel" required>
+        <button class="btn btn-primary w-100" type="submit">Confirm appointment <i class="bi bi-check2 ms-1"></i></button>
+      </form>
+      {% else %}
+      <div class="empty-state compact"><i class="bi bi-calendar-x"></i><p>No available times for this service and date. Choose another weekday within the next 30 days.</p></div>
+      {% endif %}
+    {% endif %}
+    <p class="appointment-privacy"><i class="bi bi-shield-check"></i> Your booking link is private. Save it to view or reschedule your appointment.</p>
+  </section>
+  <footer class="customer-footer"><span>QueueFlow · Hospital care</span><span><a href="{% url 'join_token' %}">Need a walk-in token instead?</a></span></footer>
+</div>
+{% endblock %}

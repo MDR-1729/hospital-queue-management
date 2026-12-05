@@ -1,0 +1,21 @@
+{% extends 'app/base.html' %}
+{% block title %}Your token {{ token.token_number }} · QueueFlow{% endblock %}
+{% block public_content %}
+<div class="customer-page tracking-page" data-refresh-url="{% url 'track_token' token.public_id %}">
+  <nav class="customer-nav"><a class="brand" href="{% url 'join_queue' %}"><span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span><span><strong>QueueFlow</strong><small>HOSPITAL SERVICES</small></span></a><a href="{% url 'join_queue' %}" class="customer-staff-link">Visit options <i class="bi bi-arrow-right"></i></a></nav>
+  <section class="tracking-card">
+    {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}{% endif %}
+    <div class="tracking-check"><i class="bi bi-check-lg"></i></div><span class="eyebrow">YOU’RE IN THE QUEUE</span><h1>Your place is saved, {{ token.guest_name|default:"there" }}.</h1><p class="tracking-location"><i class="bi bi-geo-alt"></i> {{ token.queue.service.branch.name }} <span>·</span> {{ token.queue.service.name }}</p>
+    <div class="ticket-card"><span class="ticket-label">YOUR TOKEN</span><strong>{{ token.token_number }}</strong><span class="status-badge status-{{ token.status|lower }}">{{ token.get_status_display }}</span></div>
+    <div class="tracking-stats"><div><strong>{{ ahead }}</strong><span>people ahead</span></div><div><strong>{{ estimated_wait }}<small> min</small></strong><span>estimated wait</span></div><div><strong>{{ token.counter.name|default:"—" }}</strong><span>service counter</span></div></div>
+    {% if token.status == 'WAITING' %}<div class="queue-progress"><div class="progress-label"><span>Queue progress</span><span>Live updates</span></div><div class="progress"><div class="progress-bar" style="width:{% if ahead == 0 %}92{% else %}{% widthratio 1 ahead|add:1 100 %}{% endif %}%"></div></div><p>Stay nearby — we’ll call your token when it’s your turn.</p></div><form method="post" action="{% url 'cancel_token' token.public_id %}" onsubmit="return confirm('Cancel your place in the queue?')">{% csrf_token %}<button class="btn btn-link text-danger">Cancel my token</button></form>
+    {% elif token.status == 'CALLED' %}<div class="called-notice"><i class="bi bi-megaphone-fill"></i><span><strong>It’s your turn!</strong><small>Please go to {{ token.counter.name|default:"the service counter" }} now.</small></span></div>
+    {% elif token.status == 'SERVING' %}<div class="called-notice"><i class="bi bi-person-check-fill"></i><span><strong>You’re being served</strong><small>A team member is helping you now.</small></span></div>
+    {% elif token.status == 'COMPLETED' %}<div class="completed-notice"><i class="bi bi-stars"></i> Your service is complete. Thank you for visiting!</div>
+    {% elif token.status == 'NO_SHOW' %}
+      <div class="called-notice"><i class="bi bi-calendar-plus"></i><span><strong>Your queue turn was missed.</strong><small>You can book a scheduled hospital appointment for this service instead.</small></span></div>
+      <a class="btn btn-primary w-100 mt-3" href="{% url 'book_appointment' %}?service={{ token.queue.service_id }}">Book this service as an appointment</a>
+    {% else %}<div class="completed-notice">This token is {{ token.get_status_display|lower }}.</div>{% endif %}
+  </section>
+</div>
+{% endblock %}

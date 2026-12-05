@@ -1,0 +1,40 @@
+{% extends 'app/base.html' %}
+{% block title %}Team · QueueFlow{% endblock %}
+{% block page_heading %}<span>Access management</span><strong>Team</strong>{% endblock %}
+{% block content %}
+<div class="page-intro"><div><h1>Team &amp; access</h1><p>Create staff accounts and assign the right branch permissions.</p></div></div>
+<section class="role-card-grid" aria-label="QueueFlow roles">
+  {% for role in role_cards %}
+  <article class="role-card">
+    <span class="role-card-icon"><i class="bi {{ role.icon }}"></i></span>
+    <div><strong>{{ role.name }}</strong><p>{{ role.description }}</p></div>
+  </article>
+  {% endfor %}
+</section>
+<div class="management-layout">
+  <section class="panel management-form"><div class="panel-heading"><div><h2>Add a team member</h2><p>Staff can only work in their assigned branch.</p></div><span class="form-icon"><i class="bi bi-person-plus"></i></span></div>
+    <form method="post" class="form-stack">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      <label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}{% if form.username.errors %}<div class="field-errors">{{ form.username.errors }}</div>{% endif %}
+      <label for="{{ form.first_name.id_for_label }}">First name</label>{{ form.first_name }}{% if form.first_name.errors %}<div class="field-errors">{{ form.first_name.errors }}</div>{% endif %}
+      <label for="{{ form.last_name.id_for_label }}">Last name</label>{{ form.last_name }}{% if form.last_name.errors %}<div class="field-errors">{{ form.last_name.errors }}</div>{% endif %}
+      <label for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{% if form.email.errors %}<div class="field-errors">{{ form.email.errors }}</div>{% endif %}
+      <label for="role">Role</label>
+      <select class="form-select" name="role" id="role" required>
+        <option value="">Choose a role</option>
+        {% for role_value, role_label in role_options %}
+        <option value="{{ role_value }}" {% if selected_role == role_value %}selected{% endif %}>{{ role_label }}</option>
+        {% endfor %}
+      </select>
+      <label for="organization">Hospital</label><select class="form-select" name="organization" id="organization" required><option value="">Choose a hospital</option>{% for organization in organizations %}<option value="{{ organization.id }}">{{ organization.name }}</option>{% endfor %}</select>
+      <label for="branch">Campus <span class="label-optional" data-branch-hint>Required for staff</span></label><select class="form-select" name="branch" id="branch"><option value="">Choose a campus</option>{% for branch in branches %}<option value="{{ branch.id }}" data-organization="{{ branch.organization_id }}">{{ branch.name }} · {{ branch.organization.name }}</option>{% endfor %}</select>
+      <label for="{{ form.password1.id_for_label }}">Password</label>{{ form.password1 }}{% if form.password1.errors %}<div class="field-errors">{{ form.password1.errors }}</div>{% endif %}
+      <label for="{{ form.password2.id_for_label }}">Confirm password</label>{{ form.password2 }}{% if form.password2.errors %}<div class="field-errors">{{ form.password2.errors }}</div>{% endif %}
+      <button class="btn btn-primary mt-2" type="submit"><i class="bi bi-person-check"></i> Create account</button>
+    </form>
+  </section>
+  <section class="panel management-list"><div class="panel-heading"><div><h2>Organization team</h2><p>{{ members|length }} account{{ members|length|pluralize }}</p></div></div>
+    {% if members %}<div class="service-list">{% for member in members %}<div class="managed-service"><span class="avatar">{{ member.user.first_name|default:member.user.username|first|upper }}</span><div class="managed-service-info"><strong>{{ member.user.get_full_name|default:member.user.username }}</strong><small>{{ member.user.email|default:"No email" }} · {{ member.organization.name }}</small></div><span class="status-badge {% if member.role == 'ORG_ADMIN' %}status-called{% else %}status-serving{% endif %}">{{ member.get_role_display }}</span><span class="service-duration"><i class="bi bi-geo-alt"></i> {{ member.branch.name|default:"All branches" }}</span></div>{% endfor %}</div>{% else %}<div class="empty-state"><i class="bi bi-people"></i><p>No staff accounts yet. Add a team member to get started.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}
